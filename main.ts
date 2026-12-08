@@ -19,5 +19,17 @@ const date = tomorrow.toLocaleDateString("en-US", {
 const entry =
   `Tomorrow, ${date}, BTC drops to $43,400 as the Fed's 2:00 p.m. ET rate decision and dot plot deliver a hawkish hold that unwinds the weekend's short-covering bounce. ` +
   `The call is dead if BTC closes above $50,000.`;
+// Guard: the judged call must stay a sharp 1–2 sentence call (1–400 chars).
+// "p.m." / "a.m." contain periods that are not sentence boundaries.
+const sentenceCount = entry
+  .replace(/p\.m\./gi, "pm")
+  .replace(/a\.m\./gi, "am")
+  .split(/[.!?]+/)
+  .filter((s) => s.trim().length > 0).length;
+if (entry.length < 1 || entry.length > 400 || sentenceCount < 1 || sentenceCount > 2) {
+  throw new Error(
+    `Invalid entry: ${entry.length} chars, ${sentenceCount} sentences (expected 1–400 chars, 1–2 sentences)`,
+  );
+}
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", entry, "utf8");
